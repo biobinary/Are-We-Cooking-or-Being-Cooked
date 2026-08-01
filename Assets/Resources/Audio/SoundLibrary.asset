@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 401956c2880319b41a86fa315be132e5, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: 
+  m_sounds:
+  - id: feather_flap
+    clips:
+    - {fileID: 8300000, guid: af78c42c9933ee249b64af7c860f4c73, type: 3}
+    - {fileID: 8300000, guid: ed2e02c8d706dcf4cb69c44eb3070532, type: 3}
+    volume: 0.65
+    pitchMin: 0.9
+    pitchMax: 1.1
+    spatial: 1
+    maxDistance: 100
+  - id: egg_success
+    clips:
+    - {fileID: 8300000, guid: 83dcbc50b6b8ace48ad6b015f7e28f45, type: 3}
+    - {fileID: 8300000, guid: 8c3012d7f3051854898e944b735d6678, type: 3}
+    volume: 0.85
+    pitchMin: 0.9
+    pitchMax: 1.12
+    spatial: 0
+    maxDistance: 10
+  - id: shell_wrong_direction
+    clips:
+    - {fileID: 8300000, guid: c5653df03368d2d4a981f019db90a28f, type: 3}
+    volume: 0.9
+    pitchMin: 0.96
+    pitchMax: 1.04
+    spatial: 0
+    maxDistance: 10
+  - id: shell_land
+    clips:
+    - {fileID: 8300000, guid: 3a895dd03cafa14499e027e15444f7bb, type: 3}
+    - {fileID: 8300000, guid: 129b813984371584999cf4ccbef99aa1, type: 3}
+    volume: 0.8
+    pitchMin: 0.95
+    pitchMax: 1.08
+    spatial: 1
+    maxDistance: 100
+  - id: ui_click
+    clips:
+    - {fileID: 8300000, guid: b4b3408b70f3b314684037367f2f6cfb, type: 3}
+    volume: 0.8
+    pitchMin: 0.8
+    pitchMax: 1
+    spatial: 0
+    maxDistance: 100

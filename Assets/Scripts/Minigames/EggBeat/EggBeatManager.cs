@@ -130,6 +130,7 @@ public class EggBeatManager : MonoBehaviour
     {
         score += 1000;
         ComboManager.Instance.OnScore();          
+        SoundEffectManager.Instance?.Play("egg_success");
 
 
         Debug.Log("SUCCESS");

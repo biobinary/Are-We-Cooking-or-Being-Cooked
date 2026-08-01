@@ -80,6 +80,7 @@ public class FlapDetector : MonoBehaviour
     void TriggerFlap()
     {
         flapTriggered = true;
+        SoundEffectManager.Instance?.Play("feather_flap");
 
         Debug.Log("FLAP");
 

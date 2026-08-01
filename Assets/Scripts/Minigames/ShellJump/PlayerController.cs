@@ -91,6 +91,7 @@ public class PlayerController : MonoBehaviour
         else
         {
             Debug.Log("Wrong Direction");
+            SoundEffectManager.Instance?.Play("shell_wrong_direction");
 
             Invoke(
                 nameof(EnableInput),
@@ -117,6 +118,7 @@ public class PlayerController : MonoBehaviour
 
         ShellJumpManager.Instance.AddScore(1000);
         ComboManager.Instance.OnScore();          
+        SoundEffectManager.Instance?.PlayAt("shell_land", currentShell.transform.position);
         // ScorePopupManager.Instance.Spawn(currentShell.transform.position); 
 
         nextShell =

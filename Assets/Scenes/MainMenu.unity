@@ -308,11 +308,6 @@ MonoBehaviour:
   musicSource: {fileID: 1198428619}
   normalFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   dyslexiaFont: {fileID: 11400000, guid: f4074febba3c5904cadd612f9c222694, type: 2}
-  dyslexiaToggle: {fileID: 2137931352}
-  toggleHandle: {fileID: 457233994}
-  handleOffX: -130
-  handleOnX: 15
-  toggleAnimationDuration: 0.15
 --- !u!4 &171992555
 Transform:
   m_ObjectHideFlags: 0
@@ -434,11 +429,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
---- !u!224 &457233994 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 6243652475911772759, guid: af0679c39c1d48845bc16d98508e4afa, type: 3}
-  m_PrefabInstance: {fileID: 5418399507473616437}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &708049544
 GameObject:
   m_ObjectHideFlags: 0
@@ -2700,17 +2690,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2048500144}
   m_CullTransparentMesh: 1
---- !u!114 &2137931352 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 278988032139862127, guid: af0679c39c1d48845bc16d98508e4afa, type: 3}
-  m_PrefabInstance: {fileID: 5418399507473616437}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9085046f02f69544eb97fd06b6048fe2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &2140584570
 GameObject:
   m_ObjectHideFlags: 0
@@ -2844,34 +2823,6 @@ PrefabInstance:
     - target: {fileID: 278988032139862127, guid: af0679c39c1d48845bc16d98508e4afa, type: 3}
       propertyPath: graphic
       value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 278988032139862127, guid: af0679c39c1d48845bc16d98508e4afa, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 278988032139862127, guid: af0679c39c1d48845bc16d98508e4afa, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 278988032139862127, guid: af0679c39c1d48845bc16d98508e4afa, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 171992554}
-    - target: {fileID: 278988032139862127, guid: af0679c39c1d48845bc16d98508e4afa, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 278988032139862127, guid: af0679c39c1d48845bc16d98508e4afa, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: ToggleDyslexia
-      objectReference: {fileID: 0}
-    - target: {fileID: 278988032139862127, guid: af0679c39c1d48845bc16d98508e4afa, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: SettingsManager, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 278988032139862127, guid: af0679c39c1d48845bc16d98508e4afa, type: 3}
-      propertyPath: onValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 327342230707533369, guid: af0679c39c1d48845bc16d98508e4afa, type: 3}
       propertyPath: m_AnchorMax.y

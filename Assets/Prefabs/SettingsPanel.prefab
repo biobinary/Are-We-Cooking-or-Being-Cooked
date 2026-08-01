@@ -1204,6 +1204,10 @@ MonoBehaviour:
   sfxSlider: {fileID: 3525833381364698866}
   dyslexiaToggle: {fileID: 278988032139862127}
   pauseGameWhenOpen: 1
+  toggleHandle: {fileID: 6243652475911772759}
+  handleOffX: -130
+  handleOnX: 15
+  toggleAnimationDuration: 0.15
 --- !u!1 &6883050724981969882
 GameObject:
   m_ObjectHideFlags: 0

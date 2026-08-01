@@ -1,259 +1,192 @@
-using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
+using System;
 using System.Collections;
+using TMPro;
+using UnityEngine;
 
-public class SettingsManager : MonoBehaviour
-{
-    public static SettingsManager Instance;
+public class SettingsManager : MonoBehaviour {
+    
+    private const string MusicVolumeKey = "MusicVolume";
+    private const string SfxVolumeKey = "SFXVolume";
+    private const string DyslexiaModeKey = "DyslexiaMode";
+
+    public static SettingsManager Instance { get; private set; }
+
+    public event Action<float> MusicVolumeChanged;
+    public event Action<float> SfxVolumeChanged;
+    public event Action<bool> DyslexiaModeChanged;
 
     [Header("Audio")]
-    public AudioSource musicSource;
+    [SerializeField] private AudioSource musicSource;
 
     [Header("Fonts")]
-    public TMP_FontAsset normalFont;
-    public TMP_FontAsset dyslexiaFont;
-
-    [Header("Dyslexia Toggle")]
-    public Toggle dyslexiaToggle;
-
-    // Daun yang digeser
-    public RectTransform toggleHandle;
-
-    [SerializeField] private float handleOffX = -130f;
-    [SerializeField] private float handleOnX = 15f;
-
-    [SerializeField] private float toggleAnimationDuration = 0.15f;
-
-    private Coroutine toggleAnimation;
+    [SerializeField] private TMP_FontAsset normalFont;
+    [SerializeField] private TMP_FontAsset dyslexiaFont;
 
     private float musicVolume = 1f;
     private float sfxVolume = 1f;
+    private bool dyslexiaEnabled;
 
-    private bool dyslexiaEnabled = false;
-
-    [Header("Music Track")]
     private AudioClip currentClip;
     private Coroutine fadeCoroutine;
 
-    private void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
+    private void Awake() {
+
+        if (Instance != null && Instance != this) {
             Destroy(gameObject);
             return;
         }
 
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
         LoadSettings();
+        ApplyMusicVolume();
+    
     }
 
-    private void Start()
-    {
-        ApplySettings();
+    private void OnDestroy() {
+        
+        if (Instance == this)
+            Instance = null;
 
-        if (dyslexiaToggle != null)
-        {
-            dyslexiaToggle.SetIsOnWithoutNotify(dyslexiaEnabled);
-
-            dyslexiaToggle.onValueChanged.RemoveListener(ToggleDyslexia);
-            dyslexiaToggle.onValueChanged.AddListener(ToggleDyslexia);
-        }
     }
 
-    public void PlayMusic(AudioClip newClip, bool loop = true, float fadeDuration = 1f)
-{
-    if (musicSource == null || newClip == null) return;
+    public void PlayMusic(AudioClip newClip, bool loop = true, float fadeDuration = 1f) {
+        
+        if (musicSource == null || newClip == null)
+            return;
 
-    // kalau musiknya sama, gak usah diulang dari awal
-    if (currentClip == newClip && musicSource.isPlaying) return;
+        if (currentClip == newClip && musicSource.isPlaying)
+            return;
 
-    currentClip = newClip;
+        currentClip = newClip;
 
-    if (fadeCoroutine != null)
-        StopCoroutine(fadeCoroutine);
+        if (fadeCoroutine != null)
+            StopCoroutine(fadeCoroutine);
 
-    fadeCoroutine = StartCoroutine(FadeToNewClip(newClip, loop, fadeDuration));
-}
+        fadeCoroutine = StartCoroutine(FadeToNewClip(newClip, loop, fadeDuration));
+    
+    }
 
-    private IEnumerator FadeToNewClip(AudioClip newClip, bool loop, float duration)
-    {
-        float startVolume = musicSource.volume;
+    public void SetMusicVolume(float volume) {
+        
+        float clampedVolume = Mathf.Clamp01(volume);
+        bool hasChanged = !Mathf.Approximately(musicVolume, clampedVolume);
 
-        // fade out musik lama
-        float t = 0f;
-        while (t < duration / 2f)
-        {
-            t += Time.deltaTime;
-            musicSource.volume = Mathf.Lerp(startVolume, 0f, t / (duration / 2f));
-            yield return null;
+        musicVolume = clampedVolume;
+        ApplyMusicVolume();
+
+        if (!hasChanged)
+            return;
+
+        PlayerPrefs.SetFloat(MusicVolumeKey, musicVolume);
+        PlayerPrefs.Save();
+        MusicVolumeChanged?.Invoke(musicVolume);
+    
+    }
+
+    public float GetMusicVolume() {
+        return musicVolume;
+    }
+
+    public void SetSFXVolume(float volume) {
+        
+        float clampedVolume = Mathf.Clamp01(volume);
+
+        if (Mathf.Approximately(sfxVolume, clampedVolume))
+            return;
+
+        sfxVolume = clampedVolume;
+
+        PlayerPrefs.SetFloat(SfxVolumeKey, sfxVolume);
+        PlayerPrefs.Save();
+        SfxVolumeChanged?.Invoke(sfxVolume);
+
+    }
+
+    public float GetSFXVolume() {
+        return sfxVolume;
+    }
+
+    public void ToggleDyslexia(bool enabled) {
+        
+        if (dyslexiaEnabled == enabled)
+            return;
+
+        dyslexiaEnabled = enabled;
+
+        PlayerPrefs.SetInt(DyslexiaModeKey, enabled ? 1 : 0);
+        PlayerPrefs.Save();
+
+        ApplyFontToAllText(enabled);
+
+        DyslexiaModeChanged?.Invoke(enabled);
+
+    }
+
+    private void ApplyFontToAllText(bool dyslexiaEnabled) {
+
+        TMP_FontAsset targetFont = dyslexiaEnabled ? dyslexiaFont : normalFont;
+
+        if (targetFont == null)
+            return;
+
+        TMP_Text[] allTexts = FindObjectsOfType<TMP_Text>(true);
+
+        foreach (TMP_Text text in allTexts)
+            text.font = targetFont;
+
+    }
+
+    public bool IsDyslexiaEnabled() {
+        return dyslexiaEnabled;
+    }
+
+    private IEnumerator FadeToNewClip(AudioClip newClip, bool loop, float duration) {
+        
+        float halfDuration = duration * 0.5f;
+
+        if (halfDuration > 0f) {
+            float startVolume = musicSource.volume;
+            float elapsed = 0f;
+
+            while (elapsed < halfDuration) {
+                elapsed += Time.deltaTime;
+                musicSource.volume = Mathf.Lerp(startVolume, 0f, elapsed / halfDuration);
+                yield return null;
+            }
         }
 
-        // ganti clip
         musicSource.clip = newClip;
         musicSource.loop = loop;
         musicSource.Play();
 
-        // fade in musik baru, balik ke volume sesuai setting
-        t = 0f;
-        while (t < duration / 2f)
-        {
-            t += Time.deltaTime;
-            musicSource.volume = Mathf.Lerp(0f, musicVolume, t / (duration / 2f));
-            yield return null;
+        if (halfDuration > 0f) {
+            float elapsed = 0f;
+
+            while (elapsed < halfDuration) {
+                elapsed += Time.deltaTime;
+                musicSource.volume = Mathf.Lerp(0f, musicVolume, elapsed / halfDuration);
+                yield return null;
+            }
         }
 
         musicSource.volume = musicVolume;
+        fadeCoroutine = null;
+
     }
 
-    // =========================
-    // MUSIC
-    // =========================
-
-    public void SetMusicVolume(float volume)
-    {
-        musicVolume = volume;
-
-        if (musicSource != null)
-            musicSource.volume = volume;
-
-        PlayerPrefs.SetFloat("MusicVolume", volume);
-        PlayerPrefs.Save();
-    }
-
-    public float GetMusicVolume()
-    {
-        return musicVolume;
-    }
-
-    // =========================
-    // SFX
-    // =========================
-
-    public void SetSFXVolume(float volume)
-    {
-        sfxVolume = volume;
-
-        PlayerPrefs.SetFloat("SFXVolume", volume);
-        PlayerPrefs.Save();
-    }
-
-    public float GetSFXVolume()
-    {
-        return sfxVolume;
-    }
-
-    // =========================
-    // DYSLEXIA
-    // =========================
-
-    public void ToggleDyslexia(bool enabled)
-    {
-        Debug.Log("TOGGLE DIKLIK! Value = " + enabled);
-
-        dyslexiaEnabled = enabled;
-
-        PlayerPrefs.SetInt("DyslexiaMode", enabled ? 1 : 0);
-        PlayerPrefs.Save();
-
-        ApplyFontToAllText();
-        UpdateToggleVisual();
-    }
-
-    public bool IsDyslexiaEnabled()
-    {
-        return dyslexiaEnabled;
-    }
-
-    // =========================
-    // APPLY SETTINGS
-    // =========================
-
-    private void ApplySettings()
-    {
+    private void ApplyMusicVolume() {
+        
         if (musicSource != null)
             musicSource.volume = musicVolume;
 
-        ApplyFontToAllText();
-
-        if (dyslexiaToggle != null)
-            dyslexiaToggle.SetIsOnWithoutNotify(dyslexiaEnabled);
-
-        UpdateToggleVisual();
     }
 
-    private void ApplyFontToAllText()
-    {
-        TMP_Text[] allTexts = FindObjectsOfType<TMP_Text>(true);
-
-        foreach (TMP_Text text in allTexts)
-        {
-            text.font = dyslexiaEnabled
-                ? dyslexiaFont
-                : normalFont;
-        }
+    private void LoadSettings() {
+        musicVolume = PlayerPrefs.GetFloat(MusicVolumeKey, 1f);
+        sfxVolume = PlayerPrefs.GetFloat(SfxVolumeKey, 1f);
+        dyslexiaEnabled = PlayerPrefs.GetInt(DyslexiaModeKey, 0) == 1;
     }
 
-    private void UpdateToggleVisual()
-    {
-        Debug.Log("UpdateToggleVisual dipanggil");
-
-        if (toggleHandle == null)
-        {
-            Debug.Log("toggleHandle NULL");
-            return;
-        }
-
-        float targetX = dyslexiaEnabled ? handleOnX : handleOffX;
-
-        Debug.Log("Target X = " + targetX);
-
-        Vector2 pos = toggleHandle.anchoredPosition;
-        pos.x = targetX;
-        toggleHandle.anchoredPosition = pos;
-    }
-
-    private IEnumerator AnimateToggle(float targetX)
-    {
-        Vector2 start = toggleHandle.anchoredPosition;
-        Vector2 target = new Vector2(targetX, start.y);
-
-        float time = 0f;
-
-        while (time < toggleAnimationDuration)
-        {
-            time += Time.deltaTime;
-
-            toggleHandle.anchoredPosition =
-                Vector2.Lerp(
-                    start,
-                    target,
-                    time / toggleAnimationDuration
-                );
-
-            yield return null;
-        }
-
-        toggleHandle.anchoredPosition = target;
-    }
-
-    // =========================
-    // LOAD SAVE
-    // =========================
-
-    private void LoadSettings()
-    {
-        musicVolume =
-            PlayerPrefs.GetFloat("MusicVolume", 1f);
-
-        sfxVolume =
-            PlayerPrefs.GetFloat("SFXVolume", 1f);
-
-        dyslexiaEnabled =
-            PlayerPrefs.GetInt("DyslexiaMode", 0) == 1;
-    }
 }

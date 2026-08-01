@@ -1,6 +1,13 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SoundEffectManager : MonoBehaviour {
+
+    private class TrackerEntry {
+        public Coroutine Coroutine {  get; set; }
+        public float NormalVolume {  get; set; }
+    }
 
     public static SoundEffectManager Instance { get; private set; } = null;
 
@@ -14,6 +21,10 @@ public class SoundEffectManager : MonoBehaviour {
     private bool m_sfxEnabled = true;
     public bool IsSFXEnabled => m_sfxEnabled;
 
+    private SettingsManager settingsManager;
+
+    private readonly Dictionary<AudioSource, TrackerEntry> m_audioSourceActivationTracker = new();
+
     private void Awake() {
         
         if (Instance != null && Instance != this) {
@@ -26,6 +37,19 @@ public class SoundEffectManager : MonoBehaviour {
 
         BuildPool();
 
+    }
+
+    private void OnEnable() {
+        ConnectSettingsManager();
+    }
+
+    private void Start() {
+        ConnectSettingsManager();
+    }
+
+    private void OnDisable() {
+        DisconnectSettingsManager();
+        ClearAudioSourceTrackers();
     }
 
     void BuildPool() {
@@ -50,7 +74,57 @@ public class SoundEffectManager : MonoBehaviour {
         return src;
     }
 
+    private void ConnectSettingsManager() {
+
+        SettingsManager currentManager = SettingsManager.Instance;
+
+        if (settingsManager == currentManager)
+            return;
+
+        DisconnectSettingsManager();
+        settingsManager = currentManager;
+
+        if (settingsManager == null)
+            return;
+
+        settingsManager.SfxVolumeChanged += HandleSfxVolumeChanged;
+
+    }
+
+    private void DisconnectSettingsManager() {
+
+        if (settingsManager == null)
+            return;
+
+        settingsManager.SfxVolumeChanged -= HandleSfxVolumeChanged;
+        settingsManager = null;
+
+    }
+
+    private void ClearAudioSourceTrackers() {
+
+        foreach (TrackerEntry trackerEntry in m_audioSourceActivationTracker.Values) {
+
+            if (trackerEntry?.Coroutine != null)
+                StopCoroutine(trackerEntry.Coroutine);
+
+        }
+
+        m_audioSourceActivationTracker.Clear();
+
+    }
+
     public void Play(string id, bool forcedPlay = false) {
+
+        if (!isActiveAndEnabled)
+            return;
+
+        ConnectSettingsManager();
+
+        if (settingsManager == null) {
+            Debug.LogWarning("[Audio] Settings manager is not available");
+            return;
+        }
 
         if (!m_sfxEnabled && !forcedPlay)
             return;
@@ -68,12 +142,21 @@ public class SoundEffectManager : MonoBehaviour {
 
         var src = GetSource();
         Configure(src, entry, null);
-
-        src.Play();
+        SetupAudioSourceTracker(src, entry);
 
     }
 
     public void PlayAt(string id, Vector3 position) {
+
+        if (!isActiveAndEnabled)
+            return;
+
+        ConnectSettingsManager();
+
+        if (settingsManager == null) {
+            Debug.LogWarning("[Audio] Settings manager is not available");
+            return;
+        }
 
         if (!m_sfxEnabled)
             return;
@@ -93,8 +176,41 @@ public class SoundEffectManager : MonoBehaviour {
         src.transform.position = position;
 
         Configure(src, entry, position);
+        SetupAudioSourceTracker(src, entry);
 
-        src.Play();
+    }
+
+    private void SetupAudioSourceTracker(AudioSource audioSource, SoundLibrary.SoundEntry soundEntry) {
+
+        if (audioSource == null || audioSource.clip == null)
+            return;
+
+        if ( m_audioSourceActivationTracker.TryGetValue(audioSource, out TrackerEntry entry) &&
+             entry != null ) {
+
+            Coroutine entryCoroutine = entry.Coroutine;
+            StopCoroutine(entryCoroutine);
+
+        }
+
+        TrackerEntry audioSourceTrackerEntry = new() {
+            Coroutine = StartCoroutine(PlayAndWait(audioSource)),
+            NormalVolume = soundEntry.volume
+        };
+
+        m_audioSourceActivationTracker[audioSource] = audioSourceTrackerEntry;
+
+    }
+
+    private IEnumerator PlayAndWait(AudioSource audioSource) {
+
+        if (audioSource == null || audioSource.clip == null)
+            yield break;
+
+        audioSource.Play();
+        yield return new WaitWhile(() => audioSource.isPlaying);
+
+        m_audioSourceActivationTracker.Remove(audioSource);
 
     }
 
@@ -103,11 +219,14 @@ public class SoundEffectManager : MonoBehaviour {
 
     void Configure(AudioSource src, SoundLibrary.SoundEntry entry, Vector3? position) {
 
-        float sfxVolumeFactor = SettingsManager.Instance.GetSFXVolume();
+        if (settingsManager == null)
+            return;
+
+        float sfxVolumeFactor = settingsManager.GetSFXVolume();
         float sfxVolume = Mathf.Lerp(0.0f, entry.volume, sfxVolumeFactor);
 
         src.clip = entry.clips[Random.Range(0, entry.clips.Length)];
-        src.volume = entry.volume * sfxVolume;
+        src.volume = sfxVolume;
         src.pitch = Random.Range(entry.pitchMin, entry.pitchMax);
 
         if (entry.spatial && position.HasValue) {
@@ -123,7 +242,28 @@ public class SoundEffectManager : MonoBehaviour {
 
     }
 
+    private void HandleSfxVolumeChanged(float newVolumeFactor) {
+
+        Dictionary<AudioSource, TrackerEntry>.KeyCollection activeAudioSources =
+            m_audioSourceActivationTracker.Keys;
+
+        foreach (AudioSource audioSource in activeAudioSources) {
+
+            TrackerEntry trackerEntry = m_audioSourceActivationTracker[audioSource];
+
+            float normalVolume = trackerEntry.NormalVolume;
+            float newVolume = Mathf.Lerp(0.0f, normalVolume, newVolumeFactor);
+
+            audioSource.volume = newVolume;
+
+        }
+
+    }
+
     private void OnDestroy() {
+
+        DisconnectSettingsManager();
+        ClearAudioSourceTrackers();
 
         if (Instance == this)
             Instance = null;

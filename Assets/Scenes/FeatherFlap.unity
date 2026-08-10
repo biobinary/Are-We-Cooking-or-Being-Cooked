@@ -1148,8 +1148,8 @@ Transform:
   m_GameObject: {fileID: 474949607}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.4133463, y: 0.7, z: 1.1}
-  m_LocalScale: {x: 0.85497344, y: 0.85497344, z: 0.85497344}
+  m_LocalPosition: {x: -0.117, y: 0.7, z: 1.1}
+  m_LocalScale: {x: 0.8964396, y: 0.85497344, z: 0.85497344}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -2233,6 +2233,7 @@ MonoBehaviour:
   sceneMusic: {fileID: 8300000, guid: 3def385241b980b4488197aa4f581064, type: 3}
   loop: 1
   fadeDuration: 1
+  volume: 1
 --- !u!4 &1395710699
 Transform:
   m_ObjectHideFlags: 0
@@ -2456,9 +2457,9 @@ CircleCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: -0.01604253, y: 0.0016363263}
+  m_Offset: {x: 0.052644778, y: 0.0016364316}
   serializedVersion: 2
-  m_Radius: 0.75883704
+  m_Radius: 2.6408699
 --- !u!50 &1469030650
 Rigidbody2D:
   serializedVersion: 4
@@ -2527,7 +2528,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: 48778c2cfc170604aaf139184de61694, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c8b3aeb2e9a341e40a23ea5a2f0fef14, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -2548,7 +2549,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -17.413345, y: -0.5908748, z: -21.915047}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.2487, y: 0.2487, z: 0.2487}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 2114502576}

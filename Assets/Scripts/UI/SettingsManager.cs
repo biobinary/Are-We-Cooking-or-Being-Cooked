@@ -27,8 +27,8 @@ public class SettingsManager : MonoBehaviour
 
     private Coroutine toggleAnimation;
 
-    private float musicVolume = 1f;
-    private float sfxVolume = 1f;
+    private float musicVolume = 0.5f;
+    private float sfxVolume = 0.5f;
 
     private bool dyslexiaEnabled = false;
 
@@ -65,20 +65,39 @@ public class SettingsManager : MonoBehaviour
         }
     }
 
-    public void PlayMusic(AudioClip newClip, bool loop = true, float fadeDuration = 1f)
-{
-    if (musicSource == null || newClip == null) return;
+    public void PlayMusic(AudioClip newClip, bool loop = true, float fadeDuration = 1f, float? volumeOverride = null)
+    {
+        if (musicSource == null) return;
 
-    // kalau musiknya sama, gak usah diulang dari awal
-    if (currentClip == newClip && musicSource.isPlaying) return;
+       
+        if (newClip == null)
+        {
+            float targetVolume = volumeOverride ?? musicVolume;
+            SetMusicVolume(targetVolume);
+            return;
+        }
 
-    currentClip = newClip;
 
-    if (fadeCoroutine != null)
-        StopCoroutine(fadeCoroutine);
+        if (currentClip == newClip && musicSource.isPlaying)
+        {
+            if (volumeOverride.HasValue)
+                SetMusicVolume(volumeOverride.Value);
+            return;
+        }
 
-    fadeCoroutine = StartCoroutine(FadeToNewClip(newClip, loop, fadeDuration));
-}
+        currentClip = newClip;
+
+        if (fadeCoroutine != null)
+            StopCoroutine(fadeCoroutine);
+
+
+        if (volumeOverride.HasValue)
+            musicVolume = volumeOverride.Value;
+
+        fadeCoroutine = StartCoroutine(FadeToNewClip(newClip, loop, fadeDuration));
+    }
+
+
 
     private IEnumerator FadeToNewClip(AudioClip newClip, bool loop, float duration)
     {

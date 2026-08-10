@@ -982,6 +982,7 @@ MonoBehaviour:
   sceneMusic: {fileID: 8300000, guid: f2d4a32691afde84cab8ae9734efd45f, type: 3}
   loop: 1
   fadeDuration: 1
+  volume: 0.37
 --- !u!4 &1790480066
 Transform:
   m_ObjectHideFlags: 0

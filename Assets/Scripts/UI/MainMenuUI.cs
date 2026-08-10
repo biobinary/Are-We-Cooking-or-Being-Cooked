@@ -107,6 +107,6 @@ public class MainMenuUI : MonoBehaviour
 
     public void MainStory()
     {
-        SceneManager.LoadScene("MainStory");
+         SceneLoadAnim("MainStory");
     }
 }
